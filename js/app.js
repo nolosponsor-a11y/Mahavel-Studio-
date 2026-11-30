@@ -1,4 +1,4 @@
-import {configured,db,query,mutate,remove} from './service.js';import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';const VERSION='0.5.3';import {configureCalls,stopCalls,placeCall,acceptCall,declineCall,hangup,callActive} from './calls.js';import {icon} from './icons.js';
+import {configured,db,query,mutate,remove} from './service.js';import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';const VERSION='0.5.4';import {configureCalls,stopCalls,placeCall,acceptCall,declineCall,hangup,callActive} from './calls.js';import {icon} from './icons.js';
 const root=document.querySelector('#app');const state={page:'home',user:null,workspace:null,rows:{},activeChat:null,month:new Date(),listeners:[],profile:[],role:'member',version:VERSION,calendarId:null,replyTo:null,chatView:'list',schedulePerson:null};
 const tabs=[['home','Accueil','home'],['calendar','Planning','calendar'],['tasks','Tâches','tasks'],['chat','Chat','chat'],['files','Fichiers','files'],['notifications','Notifications','bell'],['settings','Paramètres','settings']];
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const $=(s)=>document.querySelector(s);const fmt=s=>s?new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:'Indian/Reunion'}).format(new Date(s)):'—';const hour=s=>s?new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Indian/Reunion'}).format(new Date(s)):'—';const localDate=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Indian/Reunion',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};const toast=m=>{let d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3800)};
@@ -9,35 +9,50 @@ function safeColor(color){return /^#[0-9a-fA-F]{6}$/.test(color||'')?color:'#829
 function colorOf(id){return safeColor(state.profile.find(p=>p.id===id)?.color)}
 function personLabel(id){return `<span class="person" style="--person:${colorOf(id)}" data-action="open-profile" data-id="${html(id||'')}">${html(person(id))}</span>`}
 function renderShell(){root.innerHTML=`<div class="shell"><aside class="sidebar"><button class="brand" data-nav="home" aria-label="Retour à l’accueil"><span>MAHAVEL</span><small>STUDIO</small></button><div class="studio-id">ESPACE / ${html(state.workspace?.name||'STUDIO')}</div><nav class="nav">${navigation()}</nav><div class="sidefoot"><button class="account" data-action="open-profile" data-id="${state.user.id}">${avatar(state.user.id)}<span><strong>${html(person(state.user.id))}</strong><small>Afficher mon profil</small></span></button><button class="logout" data-action="logout">${icon('logout')} Déconnexion</button></div></aside><main class="main"><header class="topbar"><div><div class="overline">MAHAVEL / ESPACE DE PRODUCTION</div><h1 class="page-title" id="page-label"></h1></div><div class="top-actions"><span class="connection ${navigator.onLine?'':'offline'}" id="connection"><i></i><span>${navigator.onLine?'En ligne':'Hors ligne'}</span></span><button class="icon-btn" data-action="quick" aria-label="Créer rapidement" title="Créer">${icon('plus')}</button><button class="icon-btn" data-nav="notifications" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="unread-badge" data-unread-badge hidden></span></button><button class="icon-btn" data-nav="settings" aria-label="Paramètres" title="Paramètres">${icon('settings')}</button><button class="avatar-button" data-action="open-profile" data-id="${state.user.id}" aria-label="Mon profil">${avatar(state.user.id,true)}</button></div></header><div class="content" id="content"></div></main></div><nav class="mobile-nav">${tabs.slice(0,5).map(([id,n,i])=>`<button data-nav="${id}" class="${id===state.page?'active':''}">${icon(i)}<span>${n}</span></button>`).join('')}</nav>`;setPersonTheme();renderPage()}
-function auth(){root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">STUDIO / ACCÈS PRIVÉ</div>${!configured()?'<div class="alert">Configuration Supabase nécessaire.</div>':''}<form id="login"><div><label>E-mail professionnel</label><input type="email" name="email" required autocomplete="username"></div><div><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div><button class="btn primary" type="submit">Se connecter</button><button class="btn ghost" type="button" data-action="show-register">Créer son compte / définir un mot de passe</button><button class="btn ghost" type="button" data-action="reset">Mot de passe oublié</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">L’accès aux données MAHAVEL nécessite une invitation et l’ajout par un administrateur.</p></section>`}
-function registerScreen(email=''){root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">CRÉER MON COMPTE</div><form id="register"><div><label>E-mail invité</label><input type="email" name="email" required autocomplete="username" value="${html(email)}"></div><div><label>Choisir un mot de passe (8 caractères minimum)</label><input type="password" name="password" minlength="8" autocomplete="new-password" required></div><div><label>Confirmer le mot de passe</label><input type="password" name="confirm" minlength="8" autocomplete="new-password" required></div><button class="btn primary" type="submit">Créer mon compte</button><button class="btn ghost" type="button" data-action="show-login">Retour à la connexion</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">Si cette adresse possède déjà un compte, un e-mail sécurisé sera nécessaire pour attribuer un nouveau mot de passe.</p></section>`}
+function auth(){root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">STUDIO / ACCÈS PRIVÉ</div>${!configured()?'<div class="alert">Configuration Supabase nécessaire.</div>':''}<form id="login"><div><label>E-mail professionnel</label><input type="email" name="email" required autocomplete="username"></div><div><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div><button class="btn primary" type="submit">Se connecter</button><button class="btn ghost" type="button" data-action="show-register">Créer mon compte / mot de passe temporaire</button><button class="btn ghost" type="button" data-action="reset">Mot de passe oublié</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">Première connexion avec un mot de passe temporaire : utilise Créer mon compte. Invitation reçue par e-mail : ouvre le lien sécurisé. L’accès à l’espace reste attribué par un administrateur.</p></section>`}
+// Activation is restricted to an existing account or a verified email invitation.
+let authActivationBusy=false,authLinkMode=null;
+function registerScreen(email=''){root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">ACTIVER MON COMPTE</div><form id="register"><p class="note">Compte créé par l’administrateur avec un mot de passe provisoire.</p><div><label>E-mail professionnel</label><input type="email" name="email" required autocomplete="username" value="${html(email)}"></div><div><label>Mot de passe temporaire</label><input type="password" name="temporary" required autocomplete="current-password"></div><div><label>Nouveau mot de passe (8 caractères minimum)</label><input type="password" name="password" minlength="8" autocomplete="new-password" required></div><div><label>Confirmer le nouveau mot de passe</label><input type="password" name="confirm" minlength="8" autocomplete="new-password" required></div><button class="btn primary" type="submit">Activer mon compte</button><button class="btn ghost" type="button" data-action="show-login">Retour à la connexion</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">Tu as reçu une invitation par e-mail ? Ouvre directement le lien de l’invitation pour choisir ton mot de passe, sans mot de passe temporaire.</p></section>`}
 function passwordSetup(){
- root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">CRÉER MON MOT DE PASSE</div><form id="set-password"><div><label>Nouveau mot de passe</label><input type="password" name="password" required minlength="8" autocomplete="new-password"></div><div><label>Confirmer le mot de passe</label><input type="password" name="confirm" required minlength="8" autocomplete="new-password"></div><button type="submit" class="btn primary">Enregistrer mon mot de passe</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">Choisissez un mot de passe personnel d'au moins 8 caractères. Ne le transmettez à personne.</p></section>`;
+ if(!state.user||!authLinkMode){auth();return;}
+ root.innerHTML=`<section class="auth"><h1>MAHAVEL</h1><div class="sub">${authLinkMode==='invite'?'ACCEPTER MON INVITATION':'RÉINITIALISER MON MOT DE PASSE'}</div><form id="set-password"><div><label>E-mail professionnel</label><input type="email" value="${html(state.user.email)}" readonly autocomplete="username"></div><div><label>Nouveau mot de passe</label><input type="password" name="password" required minlength="8" autocomplete="new-password"></div><div><label>Confirmer le mot de passe</label><input type="password" name="confirm" required minlength="8" autocomplete="new-password"></div><button type="submit" class="btn primary">Enregistrer mon mot de passe</button><button type="button" class="btn ghost" data-action="logout">Annuler / se déconnecter</button><p class="error" id="auth-error" role="alert"></p></form><p class="note">Choisis un mot de passe personnel d’au moins 8 caractères.</p></section>`;
 }
+function activationComplete(email){authLinkMode=null;state.user=null;state.workspace=null;auth();const input=document.querySelector('#login input[name=email]');if(input)input.value=email;const msg=document.querySelector('#auth-error');if(msg){msg.style.color='var(--success,#68b78a)';msg.textContent='Mot de passe enregistré. Connecte-toi avec ton e-mail et ton nouveau mot de passe.';}}
 async function initialize(){
  if(!configured()){auth();return}
  try{
+  // Capture the redirect before the Supabase SDK removes its hash.
+  const linkParams=new URLSearchParams(location.hash.slice(1));
+  const linkType=linkParams.get('type');
+  const linkError=linkParams.get('error_description')||new URLSearchParams(location.search).get('error_description');
+  const hasLinkToken=!!linkParams.get('access_token')&&!!linkParams.get('refresh_token');
   const client=await db();
   // IMPORTANT : ne pas lancer de requêtes Supabase depuis onAuthStateChange.
   // Supabase conserve un verrou de session pendant ses notifications d'authentification.
   const {data:{session},error:sessionError}=await client.auth.getSession();
   if(sessionError)throw sessionError;
   state.user=session?.user||null;
+  if(hasLinkToken&&state.user&&['invite','recovery'].includes(linkType))authLinkMode=linkType;
   client.auth.onAuthStateChange((event,nextSession)=>{
    if(event==='INITIAL_SESSION')return;
+   if(authActivationBusy)return;
    if(event==='PASSWORD_RECOVERY'){
+    authLinkMode='recovery';
     state.user=nextSession?.user||null;
     setTimeout(()=>passwordSetup(),0);
     return;
    }
    const nextUser=nextSession?.user||null;
+   if(!nextUser)authLinkMode=null;
+   if(authLinkMode&&nextUser){state.user=nextUser;return;}
    if(state.user?.id!==nextUser?.id){
     stopCalls();
     state.user=nextUser;
     setTimeout(()=>loadWorkspace().catch(err=>{console.error('MAHAVEL session',err);root.innerHTML='<section class="auth"><h1>MAHAVEL</h1><p class="error">Échec de la connexion : '+html(err.message)+'</p><button class="btn" onclick="location.reload()">Réessayer</button></section>'}),0);
    }
   });
-  if(location.hash.includes('type=recovery')){passwordSetup();return}
+  if(linkError){auth();const msg=document.querySelector('#auth-error');if(msg)msg.textContent='Le lien est invalide ou expiré. Demande une nouvelle invitation ou utilise Mot de passe oublié.';return;}
+  if(authLinkMode&&state.user){passwordSetup();return;}
   await loadWorkspace();
  }catch(e){
   console.error('MAHAVEL startup',e);
@@ -157,48 +172,39 @@ async function createConversation(kind,recipients,name){const client=await db();
 async function getDirectChat(other){const client=await db();const {data,error}=await client.rpc('get_or_create_direct_conversation',{p_workspace:state.workspace.id,p_other:other});if(error)throw error;return {id:data}}
 async function submit(e){const form=e.target;
 if(form.id==='register'){
- e.preventDefault();
- const fd=new FormData(form),email=String(fd.get('email')||'').trim().toLowerCase(),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');
+ e.preventDefault();if(authActivationBusy)return;
+ const fd=new FormData(form),email=String(fd.get('email')||'').trim().toLowerCase(),temporary=String(fd.get('temporary')||''),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');
  const error=document.querySelector('#auth-error'),button=form.querySelector('button[type=submit]');
- if(!email || !email.includes('@')){error.textContent='Saisis ton adresse e-mail.';return}
- if(pw.length<8){error.textContent='Le mot de passe doit contenir au moins 8 caractères.';return}
- if(pw!==confirmPw){error.textContent='Les mots de passe ne correspondent pas.';return}
- button.disabled=true;
+ if(!email||!temporary){error.textContent='Renseigne ton e-mail et ton mot de passe temporaire.';return}
+ if(pw.length<8||pw!==confirmPw){error.textContent='Le nouveau mot de passe doit avoir au moins 8 caractères et correspondre à la confirmation.';return}
+ if(pw===temporary){error.textContent='Choisis un nouveau mot de passe différent du temporaire.';return}
+ authActivationBusy=true;button.disabled=true;let client=null,authenticated=false;
  try{
-  const client=await db();
-  const {data:{session}}=await client.auth.getSession();
-  if(session?.user?.email?.toLowerCase()===email){
-   const {error:changeErr}=await client.auth.updateUser({password:pw});
-   if(changeErr)throw changeErr;
-   await client.auth.signOut();state.user=null;auth();const msg=document.querySelector('#auth-error');if(msg){msg.style.color='var(--success,#87b4a3)';msg.textContent='Mot de passe enregistré. Connecte-toi avec ton nouvel accès.'}return;
-  }
-  if(session?.user?.email && session.user.email.toLowerCase()!==email){
-   throw Error('Un autre compte est connecté dans ce navigateur. Ouvre une fenêtre de navigation privée pour activer cette adresse.');
-  }
-  const redirectTo=location.origin+location.pathname;
-  const {data, error:signupErr}=await client.auth.signUp({email,password:pw,options:{emailRedirectTo:redirectTo}});
-  if(signupErr){if(/already registered|already exists|user already/i.test(signupErr.message||'')){const reset=await client.auth.resetPasswordForEmail(email,{redirectTo});if(reset.error)throw reset.error;error.style.color='var(--success,#87b4a3)';error.textContent='Cette adresse est déjà enregistrée. Consulte le nouvel e-mail reçu pour choisir ton mot de passe.';return}throw signupErr;}
-  if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
-    const reset=await client.auth.resetPasswordForEmail(email,{redirectTo});
-    if(reset.error)throw reset.error;
-    error.style.color='var(--success,#87b4a3)';
-    error.textContent='Cette adresse a déjà un compte. Ouvre le nouvel e-mail de réinitialisation pour définir ton mot de passe.';return;
-  }
-  if(data.session){await client.auth.signOut();state.user=null;auth();const msg=document.querySelector('#auth-error');if(msg){msg.style.color='var(--success,#87b4a3)';msg.textContent='Compte créé. Tu peux te connecter avec le mot de passe choisi.'}return}
-  error.style.color='var(--success,#87b4a3)';
-  error.textContent='Consulte ta boîte e-mail et confirme la création du compte avant de te connecter.';
- }catch(err){error.style.color='var(--danger,#e28d89)';error.textContent=err.message||'Création impossible.'}
- finally{button.disabled=false}
+  client=await db();const {data:{session}}=await client.auth.getSession();
+  if(session?.user){throw Error('Déconnecte le compte déjà ouvert avant d’activer un compte.');}
+  const {data,error:signErr}=await client.auth.signInWithPassword({email,password:temporary});
+  if(signErr||!data?.session)throw Error('Adresse ou mot de passe temporaire incorrect. Vérifie les informations transmises par ton administrateur.');
+  authenticated=true;
+  const {error:changeErr}=await client.auth.updateUser({password:pw});if(changeErr)throw changeErr;
+  const {error:outErr}=await client.auth.signOut({scope:'local'});if(outErr)throw outErr;authenticated=false;
+  activationComplete(email);
+ }catch(err){
+  if(authenticated&&client)try{await client.auth.signOut({scope:'local'});}catch{}
+  state.user=null;error.textContent=err.message||'Activation impossible.';
+ }finally{authActivationBusy=false;button.disabled=false}
  return;
 }
-
 if(form.id==='set-password'){
- e.preventDefault();const fd=new FormData(form),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||'');
- const error=document.querySelector('#auth-error');if(pw.length<8){error.textContent='Choisissez au moins 8 caractères.';return}
- if(pw!==confirmPw){error.textContent='Les deux mots de passe ne correspondent pas.';return}
- const button=form.querySelector('button[type=submit]');button.disabled=true;
- try{const client=await db();const {error:err}=await client.auth.updateUser({password:pw});if(err)throw err;await client.auth.signOut();state.user=null;auth();const msg=document.querySelector('#auth-error');if(msg){msg.style.color='var(--success,#68b78a)';msg.textContent='Mot de passe enregistré. Connectez-vous avec votre e-mail et ce nouveau mot de passe.'}}
- catch(err){error.textContent='Impossible de définir le mot de passe : '+err.message}finally{button.disabled=false}return
+ e.preventDefault();if(authActivationBusy)return;
+ const fd=new FormData(form),pw=String(fd.get('password')||''),confirmPw=String(fd.get('confirm')||''),error=document.querySelector('#auth-error'),button=form.querySelector('button[type=submit]');
+ if(!authLinkMode||!state.user){error.textContent='Ouvre un lien d’invitation ou de réinitialisation valide.';return}
+ if(pw.length<8||pw!==confirmPw){error.textContent='Les mots de passe doivent correspondre et contenir au moins 8 caractères.';return}
+ authActivationBusy=true;button.disabled=true;
+ try{const client=await db(),{data:{user},error:verifyErr}=await client.auth.getUser();if(verifyErr||!user||user.id!==state.user.id)throw Error('Lien expiré. Demande un nouveau lien.');
+  const {error:err}=await client.auth.updateUser({password:pw});if(err)throw err;
+  const {error:outErr}=await client.auth.signOut({scope:'local'});if(outErr)throw outErr;
+  activationComplete(user.email);
+ }catch(err){error.textContent='Impossible de définir le mot de passe : '+err.message}finally{authActivationBusy=false;button.disabled=false}return
 }
 if(form.id==='login'){e.preventDefault();const f=new FormData(form);const s=await db();const {error}=await s.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)$('#auth-error').textContent=error.message;return}if(form.id==='send-message'){e.preventDefault();const body=new FormData(form).get('message')?.trim();if(!body)return;const button=form.querySelector('button');button.disabled=true;try{const wid=state.workspace.id,cid=state.activeChat,uid=state.user.id;const sent=await mutate('messages',{workspace_id:wid,conversation_id:cid,author_id:uid,body,reply_to:state.replyTo||null});if(state.workspace?.id===wid&&state.user?.id===uid){setLiveRows('messages',[sent,...(state.rows.messages||[]).filter(m=>m.id!==sent.id)]);if(state.activeChat===cid){state.replyTo=null;form.reset();const currentField=document.querySelector('#send-message input');if(currentField?.value.trim()===body)currentField.value='';document.querySelector('.reply-preview')?.remove();if(!paintMessagesNow(true))paintLive();}}}catch(err){toast('Message non envoyé : '+err.message)}finally{button.disabled=false}return}if(!form.dataset.form)return;e.preventDefault();const button=form.querySelector('button[type=submit],button:not([type])');if(button)button.disabled=true;let f=new FormData(form),kind=form.dataset.form,id=form.dataset.id;try{let record={workspace_id:state.workspace.id};if(kind==='edit-calendar'){const name=String(f.get('name')||'').trim();if(name.length<2)throw Error('Nom de planning trop court');await mutate('studio_calendars',{name,description:String(f.get('description')||'').trim()||null},id);}else if(kind==='calendar'){let c=await mutate('studio_calendars',{...record,name:String(f.get('name')).trim(),description:f.get('description')||null,created_by:state.user.id,is_default:false});state.calendarId=c.id;}else if(kind==='slot'){const fields={...record,user_id:form.dataset.person||state.user.id,created_by:state.user.id,weekday:Number(f.get('weekday')),specific_date:null,start_time:f.get('start_time'),end_time:f.get('end_time'),label:f.get('label')};if(fields.end_time<=fields.start_time)throw Error('La fin doit être après le début');await mutate('profile_schedules',fields)}else if(kind==='import'){await submitJsonImport(form,f);return;}else if(kind==='profile'){const values={display_name:String(f.get('display_name')||'').trim(),job_title:f.get('job_title')||null,color:f.get('color'),contact_url:f.get('contact_url')||null};if(values.contact_url&&!values.contact_url.startsWith('https://'))throw Error('Lien HTTPS requis');const photo=f.get('avatar');if(photo?.size){if(photo.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(photo.type))throw Error('Photo : JPG, PNG ou WebP, 2 Mo maximum');const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';const path=`${state.workspace.id}/avatars/${state.user.id}.${ext}`;const client=await db();const up=await client.storage.from('studio-avatars').upload(path,photo,{upsert:true,contentType:photo.type});if(up.error)throw up.error;values.avatar_url=path}const client=await db();const {data:updated,error}=await client.from('profiles').update(values).eq('id',state.user.id).select('id,display_name,color,avatar_url,job_title,contact_url').maybeSingle();if(error)throw error;if(!updated)throw Error('Le profil n’a pas été modifié. Vérifiez les droits RLS du compte.');}else if(kind==='file'){const file=f.get('file');if(!file?.size||file.size>50*1024*1024)throw Error('Fichier vide ou supérieur à 50 Mo');const path=`${state.workspace.id}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9_.-]/g,'_')}`;const s=await db();$('#upload-progress').textContent='Transfert en cours…';await uploadStudioFile(s,path,file);try{const vis=f.get('visibility')||'workspace';const recipients=f.getAll('recipients');if(vis==='targeted'&&!recipients.length)throw Error('Choisissez au moins un destinataire');const doc=await mutate('documents',{...record,name:file.name,storage_path:path,mime_type:file.type||null,size_bytes:file.size,author_id:state.user.id,keep:f.has('keep'),visibility:vis});if(vis==='targeted'){const client=await db();const rows=recipients.map(user_id=>({document_id:doc.id,user_id}));const access=await client.from('document_recipients').insert(rows);if(access.error)throw access.error;for(const recipient of recipients){try{const conv=await getDirectChat(recipient);await mutate('messages',{workspace_id:state.workspace.id,conversation_id:conv.id,author_id:state.user.id,body:`Fichier partagé : ${file.name}`,document_id:doc.id})}catch(err){console.warn('Notification fichier',err)}}}}catch(e){await s.storage.from('studio-private').remove([path]);throw e}}else if(kind==='link'){let url=f.get('url');if(!url.startsWith('https://'))throw Error('Lien HTTPS requis');await mutate('external_links',{...record,title:f.get('title'),url,author_id:state.user.id},id)}else if(kind==='conversation'){const created=await createConversation(f.getAll('recipients').length===1?'Direct':'Groupe',f.getAll('recipients'),f.get('name'));const cid=typeof created==='string'?created:created?.id;if(cid){const cl=await db();await cl.from('hidden_conversations').delete().eq('conversation_id',cid).eq('user_id',state.user.id)}state.activeChat=null;state.chatView='list'}else if(kind==='task'){await mutate('tasks',{...record,title:f.get('title'),description:f.get('description'),priority:f.get('priority'),status:f.get('status'),assignee_id:f.get('assignee_id')||null,project_id:f.get('project_id')||null,due_at:f.get('due_at')||null,...(id?{}:{created_by:state.user.id})},id)}else if(kind==='event'){let start=new Date(f.get('starts_at')+'+04:00'),end=new Date(f.get('ends_at')+'+04:00');if(!(end>start))throw Error('La fin doit être après le début');await mutate('events',{...record,title:f.get('title'),category:f.get('category'),description:f.get('description'),location:f.get('location'),responsible_id:f.get('responsible_id')||null,calendar_id:f.get('calendar_id')||selectedCalendar()?.id||null,starts_at:start.toISOString(),ends_at:end.toISOString(),...(id?{}:{created_by:state.user.id})},id)}else if(kind==='project'){await mutate('projects',{...record,name:f.get('name'),category:f.get('category'),status:f.get('status'),description:f.get('description'),...(id?{}:{created_by:state.user.id})},id)}else if(kind==='availability'){let start=new Date(f.get('starts_at')+'+04:00'),end=new Date(f.get('ends_at')+'+04:00');if(!(end>start))throw Error('Dates incorrectes');await mutate('availability',{...record,user_id:f.get('user_id')||state.user.id,label:f.get('label'),kind:f.get('kind'),starts_at:start.toISOString(),ends_at:end.toISOString()},id)}close();toast('Enregistré sur le serveur');await refresh();renderPage()}catch(err){toast('Enregistrement impossible : '+err.message)}finally{if(button)button.disabled=false}}
 async function uploadStudioFile(client,path,file){
