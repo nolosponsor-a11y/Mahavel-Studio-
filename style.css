@@ -464,3 +464,88 @@ input:focus,textarea:focus,select:focus{border-color:#e1e1e1}
  .ios-day{min-height:53px}
  .ios-calendar{padding:4px 2px}
 }
+
+/* 0.5.0 — dark native layout, version-paired stylesheet */
+:root{--ui-release:"0.5.0";--bg-main:#08090b;--bg-panel:#101114;--bg-secondary:#18191d;--border:#292b30;--text-primary:#fff;--text-secondary:#a6a8af;--accent:#fff;--accent-hover:#ddd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html,body,#app,.shell,.main{background:var(--bg-main);color:#fff}
+.sidebar,.topbar,.mobile-nav{background:var(--bg-main)!important;border-color:var(--border)}
+.top-actions .icon-btn,.avatar-button{background:transparent!important;color:#fff;border-color:transparent!important;box-shadow:none!important}
+.top-actions svg,.mobile-nav svg,.nav svg{stroke:currentColor}
+.mobile-nav button{color:#a6a8af!important;border:0!important;transform:none!important}
+.mobile-nav button.active{color:#fff!important;border:0!important}
+.mobile-nav button.active svg{stroke-width:2.5}
+.panel,.modal,.auth,.file-action,.file-action:nth-child(2){background:var(--bg-panel);border-color:var(--border)}
+.btn,.context-action{background:var(--bg-secondary);color:#fff;border-color:var(--border)}
+.btn.primary{background:#fff!important;color:#08090b!important;border-color:#fff!important}
+.btn.danger,.context-action.dangerous{color:#ff8585}
+input:not([type=checkbox]),textarea,select{background:var(--bg-secondary);color:#fff;border-color:var(--border)}
+.chat-app,.chat-list,.chat-thread,.chat-tools,.chat-thread-header,.chat-thread-messages,.chat-app .composer{background:var(--bg-main)!important;border-color:var(--border)}
+.chat-app{border:0!important}
+.chat-tools-unified{display:block;padding:12px 14px 8px;border:0!important}
+.chat-search-row{display:flex;align-items:center;gap:7px;min-width:0}
+.chat-search-row input{min-width:0;flex:1;background:#202126!important;border-radius:12px!important;font-size:16px!important;padding:10px 12px}
+.chat-search-row>.chat-tool{flex:0 0 42px;border:0;background:transparent;color:#fff;width:42px;height:44px}
+.chat-search-row>.chat-tool svg{width:22px;height:22px}
+.chat-contact{border:0!important;min-height:77px;gap:12px;padding:12px 15px;background:transparent}
+.chat-contact:hover,.chat-contact.selected{background:#16171a}
+.chat-contact .avatar.mini{width:51px;height:51px;flex-shrink:0;border-radius:50%;font-size:20px}
+.chat-contact-main b{font-size:15px;color:#fff}
+.chat-contact-main small{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-chevron{display:none}
+.chat-thread-header{border-bottom:1px solid #222328}
+.chat-message .bubble{border:0!important;background:#222327!important;border-radius:19px;padding:10px 14px}
+.chat-message.mine .bubble{background:#303137!important}
+.chat-message .msg-body{font-size:15px;line-height:1.45;color:#fff}
+.chat-message .msg-author{font-size:12px;color:#c5c6cc}
+.chat-message .msg-meta{font-size:11px;color:#a6a8af}
+.chat-app .composer{padding:9px 13px;border-top:1px solid #24252a}
+.chat-app .composer input{border-radius:24px!important;background:#1a1b20!important}
+.chat-app .composer .btn{border-radius:22px;min-height:44px}
+.chat-toolbar>.chat-tool svg{width:21px!important;height:21px!important}
+.ios-calendar{width:100%;max-width:760px;margin:auto;padding:2px 0;color:#fff}
+.ios-cal-top{margin:0 0 12px;gap:4px}
+.ios-cal-top h2{font-size:clamp(23px,6.6vw,35px);line-height:1.15;letter-spacing:-.05em}
+.ios-cal-arrows{gap:0}
+.ios-cal-arrows .btn{font-size:29px;font-weight:400;min-width:36px;width:36px;min-height:44px}
+.ios-cal-select{margin-bottom:13px}
+.ios-cal-select select{background:#18191d;border-color:#28292f;font-size:14px}
+.ios-month{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important;width:100%;border:0;border-bottom:1px solid #2a2b30}
+.ios-week{padding:8px 0;color:#aaa;font-size:11px;font-weight:600}
+.ios-day{appearance:none;-webkit-appearance:none;display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:51px;height:51px;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff;font-size:16px;box-shadow:none!important}
+.ios-day.outside{color:#63646b}
+.ios-number{font-variant-numeric:tabular-nums;width:34px;height:34px;font-size:18px}
+.ios-day.is-today .ios-number{color:#ff554e}
+.ios-day.is-selected .ios-number{background:#f5f5f5;color:#08090b}
+.ios-day.is-selected.is-today .ios-number{background:#ff453f;color:white}
+.ios-dots{height:5px;flex:0 0 5px}
+.ios-agenda h3{margin:12px 0;font-size:16px;color:#fff}
+.ios-cal-tools .btn{border-radius:12px}
+.studio-swipe-stage{position:fixed;overflow:hidden;isolation:isolate;z-index:19;background:var(--bg-main);pointer-events:none}
+.studio-swipe-panel{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-main);will-change:transform;box-shadow:0 0 18px #0006}
+.studio-swipe-panel .content{flex:1;min-height:0;overflow:auto;width:100%;max-width:none;margin:0}
+.studio-swipe-panel .topbar{flex:0 0 auto}
+@media(max-width:850px){
+ :root{--nav-height:calc(56px + env(safe-area-inset-bottom,0px))}
+ .shell{min-height:0}
+ #app .main{position:fixed;inset:env(safe-area-inset-top,0px) 0 var(--nav-height) 0;display:flex;flex-direction:column;overflow:hidden;width:100%;min-width:0}
+ #app .main>.topbar,.studio-swipe-panel>.topbar{flex:0 0 58px;height:58px;min-height:58px!important;padding:0 14px!important;gap:8px}
+ #app .main>.content,.studio-swipe-panel>.content{flex:1 1 0;min-height:0;width:100%;max-width:none;overflow:auto;overscroll-behavior:contain;margin:0;padding:16px 14px 16px}
+ #app[data-page="chat"] .main>.content,.studio-swipe-panel[data-page="chat"]>.content{padding:0!important;overflow:hidden}
+ #app[data-thread="true"] .main>.topbar,.studio-swipe-panel[data-thread="true"]>.topbar{display:none!important}
+ #app[data-page="chat"] .chat-app,.studio-swipe-panel[data-page="chat"] .chat-app{width:100%;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;grid-template-rows:minmax(0,1fr)}
+ .chat-app .chat-list,.chat-app .chat-thread{height:100%;min-height:0!important;overflow:hidden}
+ .chat-app .chat-list-body{flex:1 1 0;min-height:0;overflow-y:auto}
+ .chat-app.show-thread .chat-thread{height:100%!important;min-height:0!important}
+ .chat-app .chat-thread-header{flex:0 0 60px!important;height:60px!important}
+ .chat-app .chat-thread-messages{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+ .chat-app .composer{flex:0 0 auto!important}
+ .mobile-nav{height:var(--nav-height)!important;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+ .mobile-nav button{gap:4px}
+ .mobile-nav svg{width:23px;height:23px}
+ .ios-cal-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .ios-cal-tools .btn{width:100%;font-size:12px}
+ .ios-cal-top h2{white-space:normal}
+ .ios-month{touch-action:pan-y}
+ .chat-contact{touch-action:pan-y}
+}
+@media(prefers-reduced-motion:reduce){.studio-swipe-panel{transition-duration:0ms!important}}
