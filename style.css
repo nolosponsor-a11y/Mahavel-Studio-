@@ -383,3 +383,84 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
  .chat-thread-header>.back-chat{flex-basis:34px!important;min-width:34px!important;width:34px!important}
  .chat-thread-header>.chat-peer b{font-size:12px}
 }
+
+/* MAHAVEL 0.4.9 — noir profond, blanc net, surfaces unifiées */
+:root{color-scheme:dark;--bg-main:#080808;--bg-panel:#101010;--bg-secondary:#181818;--border:#292929;--accent:#ffffff;--accent-hover:#dedede;--text-primary:#fff;--text-secondary:#b8b8b8;--person-accent:#e8e8e8}
+html,body{background:#080808;color:#fff}
+body{background:#080808}
+.sidebar,.topbar,.mobile-nav{background:#080808;border-color:#262626}
+.brand,.brand small,.page-title,.overline,.nav button,.mobile-nav button,.sidefoot button,.top-actions,.icon-btn,.chat-tool,.back-chat{color:#fff}
+.nav button.active{background:#202020;color:#fff;border-left-color:#fff}
+.mobile-nav button.active{color:#fff;border-top-color:#fff}
+.mobile-nav button:not(.active){color:#d1d1d1}
+.btn{color:#fff;background:#191919;border-color:#303030;border-radius:9px}
+.btn.primary{background:#fff;color:#090909;border-color:#fff}
+.btn.primary:hover{background:#e8e8e8}
+.btn.danger{color:#ff8585}
+.panel,.file-action,.modal,.auth{background:#101010;border-color:#292929}
+input:not([type=checkbox]),textarea,select{background:#181818;border-color:#303030;color:#fff}
+input:focus,textarea:focus,select:focus{border-color:#e1e1e1}
+.meta,.muted,.note,.statusline{color:#b8b8b8}
+.context-action,.message-quote,.quoted-mini,.reply-preview,.emoji-choice,.reaction-badge{background:#181818;border-color:#333;color:#fff}
+.emoji-choice.selected,.reaction-badge.mine-reaction{background:#363636;border-color:#aaa}
+.chat-app{border:0;background:#080808}
+.chat-list,.chat-list-header,.chat-tools,.chat-thread,.chat-thread-header,.chat-thread-messages,.chat-app .composer{background:#080808;border-color:#272727}
+.chat-contact{color:#fff;border-color:#242424;background:transparent}
+.chat-contact:hover,.chat-contact.selected{background:#171717}
+.chat-contact.selected{border-left-color:#fff}
+.chat-contact-main small,.msg-meta{color:#aaa}
+.chat-tools input{background:#181818;border:0;border-radius:11px}
+.chat-app .composer input{background:#171717;border-color:#303030}
+.chat-message .bubble{background:#1b1b1b;border-color:#292929}
+.chat-message.mine .bubble{background:#292929;border-color:#3a3a3a}
+.chat-toolbar>.chat-tool,.chat-thread-header>.back-chat{background:transparent!important;border-color:transparent!important;color:#fff}
+.chat-toolbar>.chat-tool:active,.chat-thread-header>.back-chat:active{background:#292929!important}
+.chat-toolbar>.chat-tool svg{stroke:#fff}
+.file-action,.file-action:nth-child(2){background:#141414;border-color:#303030}
+.file-action svg{stroke:#fff}
+.notification-entry.new{background:#202020;box-shadow:inset 3px 0 #fff}
+.ios-calendar{max-width:980px;margin:0 auto;color:#fff}
+.ios-cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+.ios-cal-top h2{font-size:clamp(23px,5vw,36px);font-weight:750;letter-spacing:-.055em;margin:0;text-transform:capitalize;min-width:0}
+.ios-cal-arrows{display:flex;gap:4px;flex-shrink:0}
+.ios-cal-arrows .btn{min-width:39px;height:44px;padding:0 8px;border:0;background:transparent;font-size:27px;color:#ff514d}
+.ios-cal-select{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ios-cal-select select{flex:1;min-width:0;border-radius:10px;padding:10px 12px;font-size:16px}
+.ios-cal-select .btn{color:#ff625e;white-space:nowrap;min-height:44px;background:transparent;border:0}
+.ios-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #292929;padding-bottom:8px}
+.ios-week{text-align:center;font-size:11px;font-weight:600;color:#aaa;padding:8px 0}
+.ios-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:56px;padding:7px 0 3px;background:transparent;border:0;color:#fff;touch-action:manipulation}
+.ios-day.outside{color:#646464}
+.ios-number{display:flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:17px;font-weight:500;border-radius:50%}
+.ios-day.is-today .ios-number{color:#ff625e;font-weight:750}
+.ios-day.is-selected .ios-number{background:#fff;color:#080808;font-weight:750}
+.ios-day.is-today.is-selected .ios-number{background:#ff514d;color:#fff}
+.ios-dots{height:5px;display:flex;gap:3px;justify-content:center}
+.ios-dots i{width:5px;height:5px;border-radius:50%;display:block}
+.ios-agenda{padding:10px 0 16px}
+.ios-agenda h3{text-transform:capitalize;font-size:16px;font-weight:650;margin:10px 0 12px}
+.ios-event{display:flex;align-items:stretch;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #242424;color:#fff;padding:11px 0;gap:12px;min-height:58px}
+.ios-event-time{flex:0 0 56px;font-size:13px;font-weight:650;display:flex;flex-direction:column;gap:4px}
+.ios-event-time small,.ios-event-info small{color:#aaa;font-size:12px;font-weight:400}
+.ios-event-info{flex:1;min-width:0;border-left:3px solid var(--event-color,#fff);padding-left:12px;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.ios-no-event{color:#aaa;text-align:center;padding:25px 0;font-size:14px}
+.ios-cal-tools{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #292929;padding-top:14px}
+.ios-cal-tools .btn{min-height:44px}
+@media(min-width:901px){.chat-app{min-height:calc(100dvh - 140px)}.chat-list{border-right:1px solid #242424}.ios-day{min-height:70px}}
+@media(max-width:850px){
+ #app[data-page="chat"] .content{padding:0!important;margin:0;max-width:none}
+ #app[data-page="chat"] .topbar{min-height:58px;padding:0 14px}
+ #app[data-page="chat"] .chat-app{height:calc(100dvh - 58px - 56px - env(safe-area-inset-bottom));min-height:0;border:0}
+ #app[data-thread="true"] .topbar{display:none}
+ #app[data-thread="true"] .chat-app{height:calc(100dvh - 56px - env(safe-area-inset-bottom));min-height:0}
+ #app[data-thread="true"] .chat-thread-header{height:60px!important;flex:0 0 60px!important}
+ .chat-list-header{padding:13px 15px}
+ .chat-tools{padding:0 15px 10px;border-bottom:1px solid #242424}
+ .chat-contact{padding:14px 15px}
+ .chat-app,.chat-thread,.chat-thread-messages{touch-action:pan-y}
+ #app[data-page="home"] .content,#app[data-page="tasks"] .content,#app[data-page="files"] .content,#app[data-page="calendar"] .content{touch-action:pan-y}
+ .ios-cal-top{margin-bottom:10px}
+ .ios-cal-tools .btn{flex:1 1 43%;font-size:12px}
+ .ios-day{min-height:53px}
+ .ios-calendar{padding:4px 2px}
+}
