@@ -1,5 +1,5 @@
-const CACHE='mahavel-studio-v0.5.5-composer';
-const CORE=['./','./index.html','./demarrage.html','./style-v055.css','./style-v050.css','./style.css','./js/app-v055.js','./js/app-v054.js','./js/app-v053.js','./js/app-v052.js','./js/app-v051.js','./js/app-v050.js','./js/app.js','./js/config.js','./js/service.js','./js/icons.js','./js/calls.js','./manifest.webmanifest','./assets/icon.svg'];
+const CACHE='mahavel-studio-v0.5.6-viewport';
+const CORE=['./','./index.html','./demarrage.html','./style-v056.css','./style-v055.css','./style-v050.css','./style.css','./js/app-v056.js','./js/app-v055.js','./js/app-v054.js','./js/app-v053.js','./js/app-v052.js','./js/app-v051.js','./js/app-v050.js','./js/app.js','./js/config.js','./js/service.js','./js/icons.js','./js/calls.js','./manifest.webmanifest','./assets/icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))} )()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mahavel-studio-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting()});
