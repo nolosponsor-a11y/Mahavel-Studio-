@@ -1,5 +1,5 @@
-const CACHE='mahavel-studio-v0.5.7-recovery';
-const CORE=['./index.html','./style-v056.css','./js/app-v057.js','./js/config.js','./js/service.js','./js/icons.js','./js/calls.js','./manifest.webmanifest','./assets/icon.svg'];
+const CACHE='mahavel-studio-v0.5.8-stablechat';
+const CORE=['./index.html','./style-v058.css','./js/app-v058.js','./js/config.js','./js/service.js','./js/icons.js','./js/calls.js','./manifest.webmanifest','./assets/icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})));})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mahavel-studio-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting()});
