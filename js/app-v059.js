@@ -142,13 +142,22 @@ async function incrementalLive(table,payload){
   setLiveRows(table,[data,...old.filter(x=>x.id!==id)].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))));if(table!=='messages'||!paintMessagesNow())paintLive();
  }catch(e){console.warn('Actualisation ciblée',table,e);scheduleLive();}
 }
+function receiptChanged(payload){
+ if(!state.user||!state.workspace||document.hidden)return;
+ const row=payload.new;if(payload.eventType==='DELETE'||!row?.conversation_id||!row?.user_id||!items('conversations').some(c=>c.id===row.conversation_id)){scheduleLive();return;}
+ const old=items('conversation_reads'),previous=old.find(x=>x.conversation_id===row.conversation_id&&x.user_id===row.user_id);
+ if(previous&&Date.parse(previous.read_at)>=Date.parse(row.read_at))return;
+ setLiveRows('conversation_reads',[...old.filter(x=>x.conversation_id!==row.conversation_id||x.user_id!==row.user_id),{conversation_id:row.conversation_id,user_id:row.user_id,read_at:row.read_at}]);
+ if(!paintMessagesNow(false)){renderUnreadBadges();if(state.page==='chat')paintLive();}
+}
 async function realtime(){
  const s=await db();liveEpoch++;liveVersions.clear();clearInterval(livePoll);clearTimeout(liveTimer);
  for(const c of state.listeners)await s.removeChannel(c);state.listeners=[];
  const epoch=liveEpoch,c=s.channel('workspace-'+state.workspace.id);
  // Filter inserts/updates by workspace. Deletes are not filterable in Postgres Changes.
  for(const t of resources){const handler=incrementalTables.has(t)?p=>incrementalLive(t,p):scheduleLive;for(const event of ['INSERT','UPDATE'])c.on('postgres_changes',{event,schema:'public',table:t,filter:'workspace_id=eq.'+state.workspace.id},handler);c.on('postgres_changes',{event:'DELETE',schema:'public',table:t},handler);}
- for(const t of ['message_reactions','saved_messages','conversation_members','conversation_reads','document_recipients','profiles'])c.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleLive);
+ for(const t of ['message_reactions','saved_messages','conversation_members','document_recipients','profiles'])c.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleLive);
+ c.on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},receiptChanged);
  c.subscribe((status,err)=>{if(epoch!==liveEpoch)return;liveStatus=status;if(status==='SUBSCRIBED')scheduleLive();else if(err)console.warn('Realtime MAHAVEL',status,err);});
  state.listeners.push(c);
  livePoll=setInterval(()=>{if(!document.hidden&&navigator.onLine)syncLive()},liveStatus==='SUBSCRIBED'?8000:4000);
