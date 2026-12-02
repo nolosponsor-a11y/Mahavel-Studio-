@@ -213,6 +213,7 @@ function deleteControl(kind,id){return `<button type="button" class="btn danger"
 const notificationOptions=[['messages','Nouveaux messages'],['tasks','Tâches assignées'],['documents','Documents partagés'],['calls','Appels entrants']];
 function notificationPreferences(){const defaults={messages:true,tasks:true,documents:true,calls:true};try{return {...defaults,...JSON.parse(localStorage.getItem('mahavel-notif-'+state.user.id)||'{}')}}catch{return defaults}}
 // Push subscriptions are bound to an authenticated account and this browser installation.
+let preparedPush=null;
 const pushSupported=()=>!!(window.Notification&&window.PushManager&&navigator.serviceWorker);
 async function pushApi(action,extra={}){
  const client=await db(),{data:{session}}=await client.auth.getSession();if(!session?.access_token)throw Error('Reconnecte-toi pour activer les notifications.');
@@ -222,25 +223,38 @@ async function pushApi(action,extra={}){
 async function pushRegistration(){const reg=await navigator.serviceWorker.getRegistration();if(!reg?.active)throw Error('Installe la dernière mise à jour, puis rouvre l’application.');return reg;}
 async function checkPushWorker(reg){return new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve(false)},1500);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.pushReady===true)};reg.active.postMessage({type:'STUDIO_PUSH_READY'},[channel.port2]);});}
 function notificationSettings(){
- const prefs=notificationPreferences();modal('Centre de notifications',`<p class="note">Réglages propres à cet appareil. Sur iPhone, ouvre MAHAVEL depuis son icône sur l’écran d’accueil.</p><div id="push-status" class="push-status" role="status">Vérification de l’activation…</div><div class="push-actions"><button type="button" class="btn primary" data-action="push-enable">Activer les notifications</button><button type="button" class="btn" data-action="push-test" disabled>Tester</button><button type="button" class="btn" data-action="push-disable" disabled>Désactiver</button></div><form id="notification-preferences">${notificationOptions.map(([key,label])=>`<label class="notification-pref"><span>${html(label)}</span><input type="checkbox" name="${key}" ${prefs[key]?'checked':''}></label>`).join('')}<button class="btn primary" type="submit">Enregistrer les préférences</button></form><p class="note">Les notifications affichent une alerte générique, sans le contenu de vos messages privés.</p>`);refreshPushStatus();
+ preparedPush=null;const prefs=notificationPreferences();modal('Centre de notifications',`<p class="note">Réglages propres à cet appareil. Sur iPhone, ouvre MAHAVEL depuis son icône sur l’écran d’accueil.</p><div id="push-status" class="push-status" role="status">Vérification de l’activation…</div><div class="push-actions"><button type="button" class="btn primary" data-action="push-enable" disabled>Activer les notifications</button><button type="button" class="btn" data-action="push-test" disabled>Tester</button><button type="button" class="btn" data-action="push-disable" disabled>Désactiver</button></div><form id="notification-preferences">${notificationOptions.map(([key,label])=>`<label class="notification-pref"><span>${html(label)}</span><input type="checkbox" name="${key}" ${prefs[key]?'checked':''}></label>`).join('')}<button class="btn primary" type="submit">Enregistrer les préférences</button></form><p class="note">Les notifications affichent une alerte générique, sans le contenu de vos messages privés.</p>`);refreshPushStatus();
 }
 function pushStatus(text,active=false){const status=document.querySelector('#push-status');if(status)status.textContent=text;for(const name of ['push-test','push-disable']){const el=document.querySelector('.modal [data-action="'+name+'"]');if(el)el.disabled=!active;}}
-async function refreshPushStatus(){if(!pushSupported()){pushStatus('Notifications non prises en charge. Sur iPhone, installe l’application sur l’écran d’accueil.');return;}if(Notification.permission==='denied'){pushStatus('Notifications bloquées dans les réglages de cet appareil.');return;}try{const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();if(!sub){pushStatus('Notifications désactivées sur cet appareil.');return;}const status=await pushApi('status',{endpoint:sub.endpoint});pushStatus(status.active?'Notifications activées sur cet appareil.':'Abonnement à activer pour ce compte.',status.active);if(status.active&&status.preferences){const form=document.querySelector('#notification-preferences');for(const [k] of notificationOptions){const field=form?.elements.namedItem(k);if(field)field.checked=status.preferences[k]===true;}}}catch(e){pushStatus('Vérification impossible : '+e.message);}}
+async function refreshPushStatus(){
+ const enable=document.querySelector('.modal [data-action="push-enable"]');if(enable)enable.disabled=true;
+ if(!pushSupported()){pushStatus('Notifications non prises en charge. Sur iPhone, installe l’application sur l’écran d’accueil.');return;}
+ if(Notification.permission==='denied'){pushStatus('Notifications bloquées dans les réglages de cet appareil.');return;}
+ try{
+  const reg=await pushRegistration();if(!await checkPushWorker(reg))throw Error('Installe la dernière mise à jour puis rouvre l’application.');
+  const key=await pushApi('key'),base=key.publicKey.replace(/-/g,'+').replace(/_/g,'/');const applicationServerKey=Uint8Array.from(atob(base+'='.repeat((4-base.length%4)%4)),c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const existing=sub.options.applicationServerKey;if(existing&&Array.from(new Uint8Array(existing)).join(',')!==Array.from(applicationServerKey).join(',')){await sub.unsubscribe();sub=null;}}
+  preparedPush={reg,applicationServerKey,sub,uid:state.user.id};
+  if(enable)enable.disabled=false;
+  if(!sub){pushStatus('Notifications désactivées sur cet appareil.');return;}
+  const status=await pushApi('status',{endpoint:sub.endpoint});pushStatus(status.active?'Notifications activées sur cet appareil.':'Abonnement à activer pour ce compte.',status.active);
+  if(status.active&&status.preferences){const form=document.querySelector('#notification-preferences');for(const [k] of notificationOptions){const field=form?.elements.namedItem(k);if(field)field.checked=status.preferences[k]===true;}}
+ }catch(e){preparedPush=null;pushStatus('Vérification impossible : '+e.message);if(enable){enable.disabled=false;enable.textContent='Réessayer la vérification';}}
+}
 function preferencesFromOpenForm(){const form=document.querySelector('#notification-preferences');return form?Object.fromEntries(notificationOptions.map(([key])=>[key,!!form.elements.namedItem(key)?.checked])):notificationPreferences();}
 async function enablePush(){
  if(!pushSupported())throw Error('Sur iPhone, ouvre l’application installée sur l’écran d’accueil.');
- // Request permission in the direct click handler before awaiting network operations.
- const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
- if(permission!=='granted')throw Error('Autorise les notifications dans les réglages de ton appareil.');
- const reg=await pushRegistration();if(!await checkPushWorker(reg))throw Error('Active la mise à jour 0.5.9 puis ferme et rouvre l’application.');
- const key=await pushApi('key');const base=key.publicKey.replace(/-/g,'+').replace(/_/g,'/');const applicationServerKey=Uint8Array.from(atob(base+'='.repeat((4-base.length%4)%4)),c=>c.charCodeAt(0));
- let sub=await reg.pushManager.getSubscription();
- if(sub){const existing=sub.options.applicationServerKey;if(existing&&Array.from(new Uint8Array(existing)).join(',')!==Array.from(applicationServerKey).join(',')){await sub.unsubscribe();sub=null;}}
- if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
- const prefs=preferencesFromOpenForm();await pushApi('save',{subscription:sub.toJSON(),preferences:prefs});try{localStorage.setItem('mahavel-notif-'+state.user.id,JSON.stringify(prefs));localStorage.setItem('mahavel-push-owner',state.user.id);}catch{}
+ if(!preparedPush||preparedPush.uid!==state.user.id){await refreshPushStatus();return;}
+ const {reg,applicationServerKey}=preparedPush;
+ // Subscribe immediately during the click, preserving the iOS user gesture.
+ const sub=preparedPush.sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+ if(Notification.permission!=='granted')throw Error('Autorise les notifications dans les réglages de ton appareil.');
+ const prefs=preferencesFromOpenForm();await pushApi('save',{subscription:sub.toJSON(),preferences:prefs});preparedPush.sub=sub;
+ try{localStorage.setItem('mahavel-notif-'+state.user.id,JSON.stringify(prefs));localStorage.setItem('mahavel-push-owner',state.user.id);}catch{}
  pushStatus('Notifications activées sur cet appareil.',true);toast('Notifications activées. Utilise Tester pour les vérifier.');
 }
-async function disablePush(silent=false){if(!pushSupported())return;try{const reg=await navigator.serviceWorker.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub){try{await pushApi('disable',{endpoint:sub.endpoint});}finally{await sub.unsubscribe();}}try{localStorage.removeItem('mahavel-push-owner');}catch{}if(!silent)pushStatus('Notifications désactivées.');}catch(e){if(!silent)throw e;}}
+async function disablePush(silent=false){if(!pushSupported())return;try{const reg=await navigator.serviceWorker.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub){try{await pushApi('disable',{endpoint:sub.endpoint});}finally{await sub.unsubscribe();}}try{localStorage.removeItem('mahavel-push-owner');}catch{}preparedPush=null;if(!silent){pushStatus('Notifications désactivées.');await refreshPushStatus();}}catch(e){if(!silent)throw e;}}
 async function testPush(){const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();if(!sub)throw Error('Active les notifications sur cet appareil.');await pushApi('test',{endpoint:sub.endpoint});toast('Notification de test acceptée par le service push.');}
 async function saveNotificationPreferences(form){const prefs=Object.fromEntries(notificationOptions.map(([k])=>[k,new FormData(form).has(k)]));if(pushSupported()){const reg=await navigator.serviceWorker.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub){const status=await pushApi('status',{endpoint:sub.endpoint});if(status.active)await pushApi('save',{subscription:sub.toJSON(),preferences:prefs});}}localStorage.setItem('mahavel-notif-'+state.user.id,JSON.stringify(prefs));close();toast('Préférences enregistrées');}
 const allowedPushPages=['chat','tasks','files','settings'];
