@@ -442,6 +442,10 @@ async function openScheduleFor(id,preserve=false){
  close();modal('Emploi du temps','<div id="personal-schedule-content"></div>');const mount=document.querySelector('#personal-schedule-content');mount.closest('.modal').classList.add('personal-schedule-modal');paintPersonalSchedule();
  try{const rows=await fetchPersonalSchedule(id);if(scheduleView!==v)return;v.rows=rows;setLiveRows('profile_schedules',[...items('profile_schedules').filter(x=>x.user_id!==id),...rows]);}catch(e){if(scheduleView===v)v.error='Chargement incomplet : '+e.message;}finally{if(scheduleView===v){v.loading=false;paintPersonalSchedule();}}
 }
+let personalCalendarTouch=null;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!e.target.closest('.schedule-month-grid,.schedule-year-grid')){personalCalendarTouch=null;return;}const t=e.touches[0];personalCalendarTouch={x:t.clientX,y:t.clientY};},{passive:true});
+document.addEventListener('touchend',e=>{const start=personalCalendarTouch;personalCalendarTouch=null;if(!start||!e.changedTouches.length||!document.querySelector('#personal-schedule-content'))return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.8){navigatePersonalSchedule(dx<0?'schedule-next':'schedule-prev',{});}}, {passive:true});
+document.addEventListener('touchcancel',()=>{personalCalendarTouch=null},{passive:true});
 function navigatePersonalSchedule(action,el){
  const v=scheduleView;if(!v||!document.querySelector('#personal-schedule-content'))return;
  const d=new Date(v.date+'T12:00:00Z'),year=d.getUTCFullYear(),month=d.getUTCMonth();
