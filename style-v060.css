@@ -637,3 +637,6 @@ input:not([type=checkbox]),textarea,select{background:var(--bg-secondary);color:
 .schedule-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
 .personal-schedule>.note{font-size:12px;margin:0}
 @media(max-width:850px){.modalbg>.personal-schedule-modal{flex:0 1 590px;padding:14px;max-height:100%;width:100%}.personal-schedule-modal>.flex-between:first-child{top:-14px}.personal-schedule{gap:10px}.personal-schedule .ios-day{min-height:42px;height:42px}.schedule-activity{gap:7px}.schedule-hours{flex-basis:65px;font-size:11px}.schedule-activity-body{padding-left:8px}.schedule-activity .btn{font-size:10px}.schedule-month-tile small{font-size:10px}}
+
+.personal-schedule .schedule-month-grid,.personal-schedule .schedule-year-grid{touch-action:pan-y}
+[data-slot-date][hidden],[data-slot-weekly][hidden]{display:none!important}
